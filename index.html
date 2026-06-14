@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Elang Ramadhan Putra — Portfolio</title>
+    
+    <!-- Fonts & Core Slider & Particle Canvas -->
+    <link href="https://fonts.googleapis.com/css2=family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* Menghilangkan kotak biru saat tombol di-tap di HP */
+        }
+
+        :root {
+            --bg-deep: #050508;
+            --neon-blue: #00f2fe;
+            --neon-purple: #4facfe;
+            --text-white: #ffffff;
+            --text-grey: #a1a1aa;
+            --glass-card: rgba(10, 10, 15, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-white);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            position: fixed; /* Mencegah guncangan scroll bawaan browser HP */
+            width: 100%;
+            height: 100%;
+        }
+
+        /* LIVE BACKGROUND PARTICLES CANVAS */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        /* BACKGROUND LIQUID GLOW BLOB */
+        .glow-blob {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, transparent 70%);
+            top: -5%;
+            right: -5%;
+            z-index: 2;
+            animation: floatGlow 12s infinite alternate ease-in-out;
+        }
+        .glow-blob.two {
+            background: radial-gradient(circle, rgba(79, 172, 254, 0.1) 0%, transparent 70%);
+            bottom: -5%;
+            left: -5%;
+            animation: floatGlow 18s infinite alternate-reverse ease-in-out;
+        }
+
+        /* SWIPER CONFIG */
+        .swiper {
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .swiper-slide {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            opacity: 0 !important;
+            transition: opacity 0.5s ease;
+        }
+
+        .swiper-slide-active {
+            opacity: 1 !important;
+        }
+
+        /* KARTU GLASSMORPHISM */
+        .glass-panel {
+            max-width: 900px;
+            width: 100%;
+            background: var(--glass-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            transition: box-shadow 0.3s;
+        }
+
+        /* SLIDE 1: INTRO */
+        .hero-flex {
+            display: flex;
+            align-items: center;
+            gap: 45px;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            flex-shrink: 0;
+        }
+
+        .avatar-scanner {
+            position: absolute;
+            inset: -6px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 50%;
+            z-index: -1;
+            animation: spinRing 4s linear infinite;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #0d0d15;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+
+        .hero-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 40%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .typing-wrapper {
+            font-size: 1.25rem;
+            color: var(--neon-blue);
+            font-weight: 600;
+            min-height: 30px;
+            margin-bottom: 16px;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+
+        .bio-text {
+            color: var(--text-grey);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* SLIDE 2: PROYEK */
+        .heading-section {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .heading-section span {
+            color: var(--neon-blue);
+            font-size: 1.2rem;
+            vertical-align: top;
+            margin-right: 5px;
+        }
+
+        .grid-project {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card-project {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .card-project:hover {
+            border-color: var(--neon-blue);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-4px);
+        }
+
+        .card-project h3 { font-size: 1.2rem; margin-bottom: 8px; color: #fff; }
+        .card-project p { color: var(--text-grey); font-size: 0.95rem; line-height: 1.5; }
+
+        /* SLIDE 3: TECH STACK */
+        .flex-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .badge-tech {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .badge-tech:hover {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: var(--bg-deep);
+            transform: translateY(-2px);
+        }
+
+        /* SLIDE 4: TOMBOL HUBUNGI */
+        .stack-contact {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .row-contact {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+        }
+
+        .row-contact.wa:hover, .row-contact.wa:active { background: rgba(37, 211, 102, 0.1); border-color: #25d366; color: #25d366; }
+        .row-contact.mail:hover, .row-contact.mail:active { background: rgba(0, 242, 254, 0.1); border-color: var(--neon-blue); color: var(--neon-blue); }
+        .row-contact.ig:hover, .row-contact.ig:active { background: rgba(225, 48, 108, 0.1); border-color: #e1306c; color: #e1306c; }
+
+        /* NAVIGASI BULLET */
+        .swiper-pagination-bullet {
+            background: rgba(255,255,255,0.2) !important;
+            opacity: 1 !important;
+        }
+        .swiper-pagination-bullet-active {
+            background: linear-gradient(to bottom, var(--neon-blue), var(--neon-purple)) !important;
+            height: 24px !important;
+            border-radius: 4px !important;
+        }
+
+        .swiper-button-next, .swiper-button-prev {
+            color: rgba(255,255,255,0.2) !important;
+        }
+
+        /* KEYFRAMES ANIMASI */
+        @keyframes spinRing { 100% { transform: rotate(360deg); } }
+        @keyframes floatGlow {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(20px) scale(1.1); }
+        }
+
+        /* ---- TATA LETAK KHUSUS SMARTPHONE (OPTIMAL MOBILE) ---- */
+        @media (max-width: 768px) {
+            .swiper-slide {
+                padding: 16px 12px;
+                align-items: flex-start; /* Menggeser posisi agak ke atas agar tidak terpotong keyboard browser HP */
+                padding-top: 15vh;
+            }
+            .glass-panel {
+                padding: 24px 20px;
+                border-radius: 20px;
+            }
+            .hero-flex {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            .avatar-container {
+                width: 120px;
+                height: 120px;
+            }
+            .hero-title {
+                font-size: 1.8rem;
+                letter-spacing: -0.5px;
+            }
+            .typing-wrapper {
+                font-size: 1.05rem;
+                min-height: 24px;
+                margin-bottom: 12px;
+            }
+            .bio-text {
+                font-size: 0.9rem;
+                line-height: 1.5;
+            }
+            .heading-section {
+                font-size: 1.4rem;
+                margin-bottom: 18px;
+            }
+            .grid-project {
+                grid-template-columns: 1fr; /* Menjadi satu baris lurus ke bawah di HP */
+                gap: 12px;
+            }
+            .card-project {
+                padding: 16px;
+            }
+            .card-project h3 { font-size: 1.1rem; }
+            .card-project p { font-size: 0.85rem; }
+            
+            .badge-tech {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+            .row-contact {
+                padding: 16px 20px;
+                font-size: 0.95rem;
+            }
+            /* Menyembunyikan panah navigasi kanan-kiri di HP karena sudah bisa langsung di-swipe */
+            .swiper-button-next, .swiper-button-prev {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+    <div class="glow-blob"></div>
+    <div class="glow-blob two"></div>
+
+    <div class="swiper luxurySwiper">
+        <div class="swiper-wrapper">
+            
+            <!-- SLIDE 1: INTRO -->
+            <div class="swiper-slide">
+                <div class="glass-panel">
+                    <div class="hero-flex">
+                        <div class="avatar-container">
+                            <div class="avatar-scanner"></div>
+                            <img src="saya-profil.jpeg" alt="Elang Ramadhan Putra" class="avatar">
+                        </div>
+                        <div class="hero-text">
+                            <h1 class="hero-title">Elang Ramadhan</h1>
+                            <div class="typing-wrapper">
+                                <span id="typewriter"></span>
+                            </div>
+                            <p class="bio-text">
+                                Kreator digital yang mendedikasikan waktu untuk merancang produk internet yang cepat, fungsional, dan bernilai estetika tinggi. Menjembatani baris kode logika dengan visual modern yang intuitif.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: PROYEK -->
+            <div class="swiper-slide">
+                <div class="glass-panel">
+                    <h2 class="heading-section"><span>//</span>Proyek Unggulan</h2>
+                    <div class="grid-project">
+                        <a href="#" class="card-project">
+                            <h3>Web Platform Dashboard</h3>
+                            <p>Aplikasi web berbasis data terpusat dengan manajemen performa tinggi serta analitik visual real-time.</p>
+                        </a>
+                        <a href="#" class="card-project">
+                            <h3>UI/UX Design</h3>
+                            <p>Eksperimen desain purwarupa aplikasi mobile mengedepankan fungsionalitas dan interaksi clean.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: TECH STACK -->
+            <div class="swiper-slide">
+                <div class="glass-panel">
+                    <h2 class="heading-section"><span>//</span>Senjata Andalan</h2>
+                    <div class="flex-tech">
+                        <div class="badge-tech">HTML5</div>
+                        <div class="badge-tech">CSS3</div>
+                        <div class="badge-tech">JavaScript</div>
+                        <div class="badge-tech">React.js</div>
+                        <div class="badge-tech">Node.js</div>
+                        <div class="badge-tech">Tailwind</div>
+                        <div class="badge-tech">UI/UX Design</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: HUBUNGI -->
+            <div class="swiper-slide">
+                <div class="glass-panel">
+                    <h2 class="heading-section"><span>//</span>Terhubung Bersama</h2>
+                    <div class="stack-contact">
+                        <a href="https://wa.me/6281381607376" target="_blank" class="row-contact wa">
+                            <span>WHATSAPP OFFICIAL</span>
+                            <span>→</span>
+                        </a>
+                        <a href="mailto:elaengramadhan98@gmail.com" class="row-contact mail">
+                            <span>EMAIL KORESPONDEN</span>
+                            <span>→</span>
+                        </a>
+                        <a href="https://instagram.com/galangptm_" target="_blank" class="row-contact ig">
+                            <span>INSTAGRAM</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-pagination"></div>
+    </div>
+
+    <!-- SCRIPTS CORE DEPENDENCIES -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
+    <script>
+        // 1. ENGINE PARTIKEL BACKGROUND
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 45, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#00f2fe" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.3, "random": true },
+                "size": { "value": 2, "random": true },
+                "line_linked": { "enable": true, "distance": 120, "color": "#4facfe", "opacity": 0.1, "width": 1 },
+                "move": { "enable": true, "speed": 1.2, "direction": "none", "random": true, "straight": false, "out_mode": "out" }
+            },
+            "interactivity": { "detect_on": "canvas", "events": { "onhover": { "enable": false } } }
+        });
+
+        // 2. SWIPER SLIDER MOBILE SENSITIVE OPTIONS
+        var swiper = new Swiper(".luxurySwiper", {
+            direction: "horizontal",
+            speed: 600,
+            touchRatio: 1.2, /* Membuat geseran layar HP lebih responsif dan ringan */
+            resistanceRatio: 0.5,
+            mousewheel: true,
+            keyboard: { enabled: true },
+            pagination: { el: ".swiper-pagination", clickable: true, dynamicBullets: true },
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        });
+
+        // 3. ANIMASI TYPEWRITER
+        const words = ["Frontend Developer.", "UI/UX Designer.", "Digital Creator."];
+        let i = 0;
+        let timer;
+
+        function typingEffect() {
+            let word = words[i].split("");
+            var loopTyping = function() {
+                if (word.length > 0) {
+                    document.getElementById('typewriter').innerHTML += word.shift();
+                } else {
+                    setTimeout(deletingEffect, 2000);
+                    return false;
+                }
+                timer = setTimeout(loopTyping, 100);
+            };
+            loopTyping();
+        }
+
+        function deletingEffect() {
+            let word = words[i].split("");
+            var loopDeleting = function() {
+                if (word.length > 0) {
+                    word.pop();
+                    document.getElementById('typewriter').innerHTML = word.join("");
+                } else {
+                    if (words.length > (i + 1)) { i++; } else { i = 0; }
+                    setTimeout(typingEffect, 500);
+                    return false;
+                }
+                timer = setTimeout(loopDeleting, 50);
+            };
+            loopDeleting();
+        }
+
+        typingEffect();
+    </script>
+</body>
+</html>
